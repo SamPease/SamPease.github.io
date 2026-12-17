@@ -14,7 +14,7 @@ draft: false
 
 This project explores the structure of my Instagram social graph by identifying and analyzing the following relationships between my followers. I focused primarily on my own account but also examined the networks of my sister and roommate for comparison. The analysis integrates web scraping, network science, and graph neural networks (GNNs) to reveal community structures, central users, and latent social patterns. My goals were to produce compelling visualizations, compute both local and global network statistics, and demonstrate how a social graph can be leveraged for predictive modeling using GNNs.
 
-Code for the full pipeline is available on GitHub: [instagram\_network\_analysis](https://github.com/SamPease/instagram_network_analysis). The primary analysis is in the Jupyter notebook `graph_vis3.ipynb`, which contains detailed visualizations and metric computations. This project was originally inspired by a now-defunct Wolfram Alpha tool that visualized Facebook friend graphs. I also referenced [Max Impiessen's blog post](https://medium.com/@maximpiessen/how-i-visualised-my-instagram-network-and-what-i-learned-from-it-d7cc125ef297), but ultimately rewrote the entire codebase to adapt to Instagram's current API limitations and modern scraping tools like Playwright.
+Code for the full pipeline is available on GitHub: [instagram\_network\_analysis](https://github.com/SamPease/instagram_network_analysis). The primary analysis is in the Jupyter notebook [`analysis.ipynb`](https://github.com/SamPease/instagram_network_analysis/blob/main/analysis.ipynb), which contains detailed visualizations and metric computations. This project was originally inspired by a now-defunct Wolfram Alpha tool that visualized Facebook friend graphs. I also referenced [Maxim Piessen's blog post](https://medium.com/@maximpiessen/how-i-visualised-my-instagram-network-and-what-i-learned-from-it-d7cc125ef297), but ultimately rewrote the entire codebase to adapt to Instagram's current API limitations and modern scraping tools like Playwright.
 
 ## Tech Stack
 
@@ -40,13 +40,15 @@ Code for the full pipeline is available on GitHub: [instagram\_network\_analysis
 
 ## Step 0: Data Collection
 
-The first major challenge was extracting data from Instagram, a platform without public apis for my purpose and well known for aggressive anti-scraping mechanisms. Early efforts using tools like `Selenium` failed due to dynamic content loading, long load times, and bot detection. I also experimented with `Instaloader`, a CLI tool tailored for Instagram, but it was too frequently throttled and lacked the flexibility to capture mutual connection data at scale.
+The first major challenge was extracting data from Instagram, a platform without public APIs for my purpose and well known for aggressive anti-scraping mechanisms. Early efforts using tools like `Selenium` failed due to dynamic content loading, long load times, and bot detection. I also experimented with `Instaloader`, a CLI tool tailored for Instagram, but it was too frequently throttled and lacked the flexibility to capture mutual connection data at scale.
 
 I ultimately switched to `Playwright`, a modern headless browser automation tool that better mimics real user behavior. Even with Playwright, I faced significant rate-limiting after scraping a few dozen users. To make scraping sustainable, I implemented randomized delays, robust error handling, and progressive data checkpointing.
 
 The core dataset consisted of all of the users who both followed me and I followed them. Then I found each user's "following" list — that is, who they follow on Instagram. I crawled a user's following list until no more users from my mutuals list were showing up. This optimization allowed me to reduce the amount of time to scrape each user, instead of having to scrape the entire following list. This data was used to build a directed graph, where an edge from A to B indicates that user A follows user B. Mutual connections were identified as reciprocal edges. This adjacency information was stored in JSON format and served as the basis for all further graph analysis and modeling.
 
 Due to API limitations and the need to avoid detection, I restricted the scope of the data. Ideally, I would have scraped all followers for each user, but this was not feasible. Instead, I focused on a smaller sample centered around my own network to ensure the data remained tractable, interpretable, and relevant. This design choice allowed for a more focused analysis of mutual ties and community overlap within a manageable subset of Instagram.
+
+*This section describes the original 2025 scraper. It has since been replaced by a much faster one; see the update note at the end of this post.*
 
 ## Step 1: Graph Construction
 
