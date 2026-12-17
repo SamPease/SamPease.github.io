@@ -8,7 +8,7 @@ draft: false
 
 # Instagram Network Analysis
 
-> **A snapshot in time.** The write-up, numbers, and embedded graph below reflect my Instagram mutual-follow network as it was when I first ran this analysis. Networks like this shift constantly as people follow, unfollow, and rename accounts — see the note at the end of this post for a link to an updated graph.
+> **A snapshot in time.** The write-up and numbers below reflect my Instagram mutual-follow network as it was when I first ran this analysis in 2025. Networks like this shift constantly as people follow, unfollow, and rename accounts, so the interactive graph is the one part I keep current: it was last updated in **December 2026**. Everything else describes the original network; see the note at the end of this post for earlier versions of the graph.
 
 ## Overview
 
@@ -34,7 +34,9 @@ Code for the full pipeline is available on GitHub: [instagram\_network\_analysis
 
 ## View the Interactive Graph
 
-<iframe height="600px" src="/mutuals_graph_pyvis.html" style="border:none;" width="100%"></iframe>
+<iframe height="600px" src="/mutuals_graph_pyvis_2026-12.html" style="border:none;" width="100%"></iframe>
+
+*Graph updated December 2026: 825 mutual follows and about 32,000 follow relationships between them. [Open it full screen →](/mutuals_graph_pyvis_2026-12.html) The analysis below was run on the [original 2025 graph](/mutuals_graph_pyvis.html), so its numbers and communities will not match this one exactly.*
 
 ## Step 0: Data Collection
 
@@ -231,4 +233,6 @@ The biggest limitation was access to data. Instagram’s restrictions on scrapin
 
 Looking ahead, I’d love to extend this pipeline to other platforms or public datasets where data collection is more feasible and less ethically fraught. Social graphs have immense potential in fields like recommendation systems, behavioral analysis, and even community health. If you know of any interesting network data — or are interested in collaborating — feel free to reach out!
 
-> **Update (September 2026):** I re-ran the full scraping and analysis pipeline against my current Instagram network — 797 mutual follows as of this update, reflecting new mutuals, unfollows, and account renames since the original run above. [View the updated interactive graph →](/mutuals_graph_pyvis_2026-09.html)
+> **Update (December 2026):** The interactive graph at the top of this post now shows my network as of December 2026: 825 mutual follows, up from 797 in September. I also rewrote the scraper for this run. It now asks Instagram, for each person, which accounts I follow also follow them, which gives every connection in about one request per person and cut a full refresh from most of a week to two nights. The written analysis above has not been rerun.
+>
+> Earlier versions of the graph: [September 2026](/mutuals_graph_pyvis_2026-09.html) (797 mutual follows) · [original, 2025](/mutuals_graph_pyvis.html)
