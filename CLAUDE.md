@@ -31,6 +31,8 @@ No lint or test scripts exist. After any structural or route change, run `npm ru
 - `/project-writeups/[...slug]/` — detail page, `src/pages/project-writeups/[...slug].astro`. Slug is the filename without `.md`.
 - Short-form redirects (`/barselo`, etc.) are declared in `astro.config.mjs` and must be kept in sync when slugs change.
 
+**Private page:** `/attic/` is not an Astro route. The deploy workflow copies it into `dist/` from the `attic` branch, which another repo overwrites with encrypted files. Do not edit or merge that branch, link to `/attic/`, or list it in a sitemap or `robots.txt`.
+
 **Intentionally removed routes:** `src/pages/blog` and `src/pages/projects`. Do not reintroduce them.
 
 **Layout system:**

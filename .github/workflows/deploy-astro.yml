@@ -34,6 +34,14 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Add the private page
+        run: |
+          if git fetch --quiet --depth=1 origin attic; then
+            mkdir -p dist/attic
+            git archive FETCH_HEAD | tar -x -C dist/attic
+            rm -rf dist/attic/.github
+          fi
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
