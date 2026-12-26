@@ -36,7 +36,10 @@ jobs:
 
       - name: Add the private page
         run: |
-          if git fetch --quiet --depth=1 origin attic; then
+          # Skip only if the branch doesn't exist. Any other failure stops the deploy and keeps the current site
+          found=0; git ls-remote --exit-code --heads origin attic > /dev/null || found=$?
+          if [ "$found" -ne 2 ]; then
+            git fetch --quiet --depth=1 origin attic
             mkdir -p dist/attic
             git archive FETCH_HEAD | tar -x -C dist/attic
             rm -rf dist/attic/.github
