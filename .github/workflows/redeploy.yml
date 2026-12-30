@@ -1,0 +1,13 @@
+name: Redeploy the site
+on:
+  push:
+    branches: [attic]
+permissions:
+  actions: write
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy-astro.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

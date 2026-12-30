@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Private page</title><link rel="icon" href="data:,">
+<style>:root{color-scheme:light dark}body{margin:0;min-height:100dvh;display:grid;place-items:center;font:17px/1.5 system-ui,sans-serif;background:light-dark(#f4f5f3,#15191a);color:light-dark(#1d2a2b,#e6ebea)}
+main{width:min(380px,100vw - 40px)}h1{font-size:24px;margin:0 0 8px}p{margin:0 0 16px}input,button{font:inherit;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:8px;border:1px solid light-dark(#b9c4c2,#465253);background:light-dark(#fff,#1e2526);color:inherit}
+button{margin-top:10px;background:#295c4d;border-color:#295c4d;color:#fff;cursor:pointer}button:disabled{opacity:.6}#m{margin-top:14px}</style></head><body>
+<main><h1 id="t">Opening…</h1><form id="f" hidden><p>Use the full link you were sent, or enter the password.</p><input id="p" type="password" aria-label="Password" autocomplete="current-password" required><button id="b">Open</button></form><p id="m" role="status"></p></main>
+<script>{
+const $=i=>document.getElementById(i),E=new TextEncoder(),here=location.pathname,un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ask=m=>{$('t').textContent='Private page';$('f').hidden=false;$('m').textContent=m||'';$('b').disabled=false};
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('page:'+here,1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('k',mode),r=fn(t.objectStore('k'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=()=>no(t.error)}});
+async function unlock(pw){const c=await(await fetch('lock.json',{cache:'no-store'})).json();
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:un(c.salt),iterations:c.rounds},await crypto.subtle.importKey('raw',E.encode(pw.trim()),'PBKDF2',false,['deriveBits']),512);
+ const enc=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']),mac=await crypto.subtle.importKey('raw',bits.slice(32),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const k=un(c.check);try{await crypto.subtle.decrypt({name:'AES-GCM',iv:k.slice(0,12),additionalData:E.encode('check')},enc,k.slice(12))}catch{return false}
+ await idb('readwrite',s=>s.put({enc,mac},'key'));return true}
+async function start(pw){$('b').disabled=true;$('m').textContent='';
+ if(!window.isSecureContext||!navigator.serviceWorker||!window.indexedDB)return ask('This browser can’t open the page. Try the link in Safari or Chrome, outside private browsing.');
+ try{if(!await unlock(pw))return ask('That password doesn’t work. If you used a link, it may be cut short or out of date.');
+  const r=await navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'});
+  if(!r.active||r.installing||r.waiting)await new Promise(ok=>{const w=r.installing||r.waiting;if(!w)return ok();const f=()=>/activated|redundant/.test(w.state)&&ok();w.onstatechange=f;f()});
+  if(sessionStorage.getItem('tried')){sessionStorage.removeItem('tried');return ask('The page unlocked but didn’t load. Try again in a moment.')}
+  sessionStorage.setItem('tried','1');location.replace(here)}
+ catch(e){console.error(e);ask('Something went wrong. Check your connection and try again.')}}
+const h=/^#k=(.+)$/.exec(location.hash);$('f').onsubmit=e=>{e.preventDefault();sessionStorage.removeItem('tried');start($('p').value)};
+if(h)start(decodeURIComponent(h[1]));else ask();
+}</script></body></html>
